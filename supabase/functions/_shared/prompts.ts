@@ -63,14 +63,14 @@ const TOKENS = [
 
 const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
 
-export function directorPrompt(): { system: string; user: string } {
-  const setting = pick(SETTINGS);
-  const tokens = pick(TOKENS);
+export function directorPrompt(opts: { setting?: number; tokens?: number } = {}): { system: string; user: string } {
+  const setting = SETTINGS[opts.setting ?? -1] ?? pick(SETTINGS);
+  const tokens = TOKENS[opts.tokens ?? -1] ?? pick(TOKENS);
   const system = `Eres el director de "Uno Miente", un juego de detectives noir con humor navideño, en español de México (con un toque de slang chilango ligero: "neta", "qué oso", "chamba", "cuate").
 Diseñas casos de ROBO (atracos navideños en la Ciudad de México) justos, resolubles y con atmósfera: noir (sombras, neón, lluvia fina) mezclado con Navidad mexicana (ponche, piñatas, villancicos, luces de colores, aguinaldo, posadas). Nada de muertes ni violencia: es un robo.`;
   const user = `Inventa un caso NUEVO y original de robo navideño.
 Escenario: ${setting}.
-Lo robado: "tokens" — en este caso, ${tokens} (adáptalo con detalle concreto y cantidades).
+Lo robado: "tokens" — en este caso, EXACTAMENTE ${tokens} (respeta este tipo de token, no lo cambies por otro; añade detalle concreto y cantidades).
 
 Estructura obligatoria (el campo "victim" representa a la parte ROBADA):
 - title: corto, evocador y con guiño navideño.

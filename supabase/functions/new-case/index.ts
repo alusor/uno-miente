@@ -4,8 +4,8 @@ import { adminClient, isServiceRole } from "../_shared/clients.ts";
 import { anthropic, DIRECTOR_MODEL, textOf } from "../_shared/anthropic.ts";
 import { CASE_SCHEMA, directorPrompt, type GeneratedCase, validateCase } from "../_shared/prompts.ts";
 
-async function generate(): Promise<GeneratedCase> {
-  const { system, user } = directorPrompt();
+async function generate(opts: { setting?: number; tokens?: number }): Promise<GeneratedCase> {
+  const { system, user } = directorPrompt(opts);
   const stream = anthropic.messages.stream({
     model: DIRECTOR_MODEL,
     max_tokens: 16000,
@@ -26,11 +26,16 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (!isServiceRole(req)) return errorResponse(401, "unauthorized", "Admin only");
 
+  // Optional body: { setting?: number, tokens?: number } — indexes into SETTINGS / TOKENS to force variety.
+  let opts: { setting?: number; tokens?: number } = {};
+  try {
+    opts = await req.json();
+  } catch { /* empty body */ }
   let c: GeneratedCase | null = null;
   let lastErr = "";
   for (let attempt = 0; attempt < 2 && !c; attempt++) {
     try {
-      c = await generate();
+      c = await generate(opts);
     } catch (e) {
       lastErr = String(e);
       console.error("generate failed", e);
