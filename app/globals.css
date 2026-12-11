@@ -66,3 +66,16 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* ---- Uno Miente noir tokens (shared by all game/landing components) ---- */
+:root {
+  --noir-bg: #0b0a09;        /* page background */
+  --noir-panel: #151311;     /* panels, cards */
+  --noir-paper: #e9dfc8;     /* case-file paper */
+  --noir-ink: #1c1814;       /* text on paper */
+  --noir-text: #ece6da;      /* text on dark */
+  --noir-muted: #8f877a;     /* secondary text */
+  --noir-blood: #b3261e;     /* accents, red string, danger */
+  --noir-brass: #c8a35a;     /* highlights, buttons */
+  --noir-line: #2a2622;      /* borders */
+}
