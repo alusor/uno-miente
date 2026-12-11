@@ -225,6 +225,19 @@ export function RevealScene({ gameCase, result }: { gameCase: PublicCase; result
           </div>
         </div>
 
+        {!solvedCulprit && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src="/anim/tokens-vanish.webp"
+            alt="Los tokens se desvanecen en humo dentro de la caja fuerte"
+            width={512}
+            height={512}
+            className="mt-6 h-40 w-40 rounded-lg object-cover opacity-90 shadow-[0_0_40px_rgba(179,38,30,0.35)] ring-1 ring-[var(--noir-blood)] sm:h-52 sm:w-52"
+            style={anim("um-fade", 900, T_STAMP + 500)}
+            onError={(e) => (e.currentTarget.style.display = "none")}
+          />
+        )}
+
         {/* CULPRIT */}
         <section className="mt-12 w-full text-center" style={anim("um-rise", 700, T_CULPRIT)}>
           <p className="text-xs uppercase tracking-[0.3em] text-[var(--noir-blood)]">El ladrón</p>
@@ -271,23 +284,37 @@ export function RevealScene({ gameCase, result }: { gameCase: PublicCase; result
                 </div>
                 {/* Back */}
                 <div
-                  className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-y-auto rounded-xl border-2 border-[var(--noir-blood)] bg-[#1a0c0a] p-6 text-center shadow-[0_0_60px_rgba(179,38,30,0.35)]"
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-3 overflow-hidden overflow-y-auto rounded-xl border-2 border-[var(--noir-blood)] bg-[#1a0c0a] p-6 text-center shadow-[0_0_60px_rgba(179,38,30,0.35)]"
                   style={{
                     backfaceVisibility: "hidden",
                     WebkitBackfaceVisibility: "hidden",
                     transform: "rotateY(180deg)",
                   }}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="text-3xl">{traitor.emoji}</span>
+                  {/* Animated backdrop (darkened); hides itself if the file is missing */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/anim/traitor-reveal.webp"
+                    alt=""
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-40"
+                    onError={(e) => (e.currentTarget.style.display = "none")}
+                  />
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0"
+                    style={{ background: "radial-gradient(ellipse at center, rgba(26,12,10,0.55), rgba(26,12,10,0.92) 75%)" }}
+                  />
+                  <div className="relative flex items-center gap-3">
+                    <Portrait image={traitor.image_url} emoji={traitor.emoji} color={traitor.color} />
                     <span className="-rotate-6 rounded border-[3px] border-[var(--noir-blood)] px-3 py-0.5 font-serif text-3xl font-black uppercase tracking-[0.2em] text-[var(--noir-blood)]">
                       Traidor
                     </span>
                   </div>
-                  <p className="font-serif text-lg" style={{ color: traitor.color }}>
+                  <p className="relative font-serif text-lg" style={{ color: traitor.color }}>
                     {traitor.name}
                   </p>
-                  <blockquote className="font-serif text-base italic leading-relaxed text-[var(--noir-text)] sm:text-lg">
+                  <blockquote className="relative font-serif text-base italic leading-relaxed text-[var(--noir-text)] sm:text-lg">
                     “{result.traitor_confession}”
                   </blockquote>
                 </div>
@@ -417,5 +444,21 @@ function TokenRain() {
         </span>
       ))}
     </div>
+  );
+}
+
+// Teammate portrait with emoji fallback (no image_url, or image fails to load).
+function Portrait({ image, emoji, color }: { image?: string; emoji: string; color: string }) {
+  const [broken, setBroken] = useState(false);
+  if (!image || broken) return <span className="text-3xl">{emoji}</span>;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={image}
+      alt=""
+      className="h-14 w-14 rounded-full object-cover"
+      style={{ boxShadow: `0 0 0 2px ${color}` }}
+      onError={() => setBroken(true)}
+    />
   );
 }
