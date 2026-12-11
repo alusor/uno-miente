@@ -14,6 +14,7 @@ export type Suspect = {
   role: string; // e.g. "La viuda", "El mayordomo"
   description: string;
   alibi: string;
+  image_url?: string; // noir portrait in Supabase Storage (optional)
 };
 
 export type Evidence = {
@@ -29,6 +30,7 @@ export type Teammate = {
   persona: string; // one line, public personality
   color: string; // hex, used for chat bubble accent
   emoji: string; // avatar glyph
+  image_url?: string; // noir portrait in Supabase Storage (optional)
 };
 
 // Public case (row of public.cases). Never contains the solution.
