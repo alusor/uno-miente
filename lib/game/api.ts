@@ -21,10 +21,10 @@ export async function ensureSession() {
   return anon.session!;
 }
 
-async function invoke<TReq, TRes>(name: string, body: TReq): Promise<TRes> {
+async function invoke<TReq extends object, TRes>(name: string, body: TReq): Promise<TRes> {
   await ensureSession();
   const supabase = createClient();
-  const { data, error } = await supabase.functions.invoke(name, { body });
+  const { data, error } = await supabase.functions.invoke(name, { body: body as Record<string, unknown> });
   if (error) throw error;
   return data as TRes;
 }
