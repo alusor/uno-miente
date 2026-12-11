@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -21,7 +21,7 @@ function mergeById(prev: ChatMessage[], incoming: ChatMessage[]) {
   return Array.from(map.values()).sort((a, b) => a.id - b.id);
 }
 
-export default function CasoPage() {
+function CasoPageInner() {
   const params = useParams<{ id: string }>();
   const gameId = params?.id ?? "";
   const [state, setState] = useState<LoadState>({ status: "loading" });
@@ -151,5 +151,19 @@ function NoirError({ reason }: { reason: "not-found" | "failed" }) {
         </Link>
       </div>
     </main>
+  );
+}
+
+export default function CasoPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[var(--noir-bg)] font-mono text-[var(--noir-muted)]">
+          Abriendo el expediente…
+        </div>
+      }
+    >
+      <CasoPageInner />
+    </Suspense>
   );
 }
